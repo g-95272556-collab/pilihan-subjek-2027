@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilihan Subjek 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: borang rasmi sekolah, mesra guru, jelas
+   IDEA: borang pilihan bercop + jadual agihan kelas
+   PICTURE: kad kelas dengan cip subjek yang diketik
+   COLOUR/TYPE: kertas putih, dakwat biru, cop merah; Lexend
+   LAYOUT: satu lajur, tab Borang / Rumusan / Tetapan */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5fa,#0e1320);--paper:light-dark(#fff,#161d2d);--ink:light-dark(#142033,#e7ecf6);--mute:light-dark(#56627c,#9ba7c0);
+--line:light-dark(#d8deea,#2a3449);--blue:light-dark(#2147a8,#86a3f2);--onb:light-dark(#fff,#0e1320);--blue-s:light-dark(#e8eefc,#1d2a4b);
+--red:light-dark(#c3303a,#ff8189);--ok:light-dark(#e2f4e8,#173626);--okt:light-dark(#17723f,#6fdc9f);--mid:light-dark(#fdf2d6,#3a3014);--midt:light-dark(#8a5a00,#f3c75a);--bad:light-dark(#fbe4e5,#3e1b20);--badt:light-dark(#a3222b,#ff9aa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+header.band{background:var(--blue);color:var(--onb);padding-bottom:0}
+.top{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.sub{margin:0;opacity:.88;max-width:60ch}
+.cop{flex:none;border:3px solid currentColor;border-radius:50%;width:104px;height:104px;display:grid;place-content:center;text-align:center;transform:rotate(-8deg);font-weight:700;line-height:1.1;opacity:.95}
+.cop b{font-size:28px;display:block}.cop small{font-size:12px;font-weight:500}
+nav{display:flex;gap:4px;margin-top:24px;overflow-x:auto}
+nav button{font:inherit;font-weight:500;padding:12px 18px;min-height:44px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--onb);cursor:pointer;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mode{border-left:4px solid var(--blue);background:var(--paper);padding:12px 16px;border-radius:8px;margin:0 0 20px;font-size:15px}
+.mode.off{border-color:var(--red)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);margin-bottom:16px}
+h2{font-size:22px;margin:0 0 12px}h3{font-size:20px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;color:var(--mute);margin:4px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--blue)}
+.legend .u{background:var(--blue)}.legend .b{background:var(--blue-s);border-style:dashed}
+.kls{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,3vw,22px);margin-bottom:14px}
+.kh{display:flex;align-items:baseline;gap:10px 14px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.tag.baru{color:var(--red);border-color:var(--red);font-weight:500}
+.grp p{margin:10px 0 6px;font-size:13px;color:var(--mute);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left;transition:background .15s}
+.chip b{font-size:12px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--blue-s);color:var(--blue)}.chip b:empty{display:none}
+.chip[data-v="1"]{background:var(--blue);border-color:var(--blue);color:var(--onb)}.chip[data-v="1"] b{background:var(--onb);color:var(--blue)}
+.chip[data-v="2"]{background:var(--blue-s);border-color:var(--blue);border-style:dashed}
+.bar{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:5}
+.btn{font:inherit;font-weight:500;min-height:44px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue);color:var(--onb);cursor:pointer}
+.btn.alt{background:transparent;color:var(--blue)}.btn.del{border-color:var(--red);background:transparent;color:var(--red);padding:6px 12px;min-height:36px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1}.stat span{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px;border-bottom:1.5px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.st{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap}
+tr.ok .st{background:var(--ok);color:var(--okt)}tr.mid .st{background:var(--mid);color:var(--midt)}tr.bad .st{background:var(--bad);color:var(--badt)}
+.muted{color:var(--mute);font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:24px}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;max-width:min(92vw,480px);font-size:15px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){.cop{width:80px;height:80px}.cop b{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Borang Pilihan Mata Pelajaran 2027</h1>
+      <p class="sub">SK Kiandongo · Guru memilih mata pelajaran dan kelas yang ingin diajar pada sesi 2027. Tahun 1 menggunakan Kurikulum Persekolahan 2027; Tahun 2–6 meneruskan KSSR Semakan 2017.</p>
+    </div>
+    <div class="cop" aria-hidden="true"><small>SESI</small><b>2027</b><small>SKK</small></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-t="borang" aria-selected="true">Isi borang</button>
+    <button role="tab" data-t="rumusan" aria-selected="false">Rumusan agihan</button>
+    <button role="tab" data-t="tetapan" aria-selected="false" hidden id="tabSet">Tetapan pentadbir</button>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <p class="mode" id="mode">Menyambung ke pangkalan data…</p>
+  <p class="mode off" id="tutupMsg" hidden></p>
+
+  <section id="v-borang">
+    <form id="f" novalidate>
+      <div class="card">
+        <h2>Maklumat guru</h2>
+        <div class="grid">
+          <div><label for="namaSel">Nama guru *</label><select id="namaSel"></select><input id="nama" autocomplete="name" placeholder="Taip nama penuh" style="margin-top:8px" hidden></div>
+          <div><label for="jawatan">Jawatan</label><select id="jawatan"><option value="">— Pilih —</option></select></div>
+          <div><label for="opsyen">Opsyen / pengkhususan</label><input id="opsyen" placeholder="cth. Pendidikan Muzik"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Cara memilih</h2>
+        <p class="muted" style="margin:0">Ketik nama mata pelajaran di bawah kelas yang anda ingin ajar. Ketik sekali untuk pilihan utama, dua kali untuk “boleh ajar jika diperlukan”, tiga kali untuk batal.</p>
+        <p class="legend"><span><i class="u"></i>Pilihan utama</span><span><i class="b"></i>Boleh ajar</span><span><i></i>Tidak dipilih</span></p>
+      </div>
+      <div id="kelas"></div>
+      <div class="card">
+        <label for="catatan">Catatan kepada pentadbir (pilihan)</label>
+        <textarea id="catatan" placeholder="cth. Mahu kekal guru kelas 3 INTAN; boleh ambil kokurikulum muzik"></textarea>
+      </div>
+      <div class="card" id="outBox" hidden>
+        <h2>Teks untuk dihantar</h2>
+        <p class="muted">Salin teks ini dan hantar kepada pentadbir (WhatsApp/Telegram). Baris “Kod” membolehkan pentadbir memasukkannya terus ke rumusan.</p>
+        <textarea id="out" rows="10" readonly></textarea>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn" id="copyOut">Salin teks</button></div>
+      </div>
+      <div class="bar"><span id="cnt" class="muted">0 pilihan</span><button class="btn" id="hantar">Simpan pilihan</button></div>
+    </form>
+  </section>
+
+  <section id="v-rumusan" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="row" style="margin-bottom:16px">
+      <button type="button" class="btn alt" id="cpKelas">Salin jadual agihan (tampal ke Excel)</button>
+      <button type="button" class="btn alt" id="cpGuru">Salin senarai mengikut guru</button>
+      <button type="button" class="btn alt" id="reload" hidden>Muat semula</button>
+    </div>
+    <div class="card"><h2>Guru yang telah menghantar</h2><p class="muted" id="belum"></p><div class="scroll"><table class="stack"><thead><tr><th>Nama</th><th>Jawatan</th><th>Opsyen</th><th>Utama</th><th>Boleh</th><th>Kemas kini</th><th></th></tr></thead><tbody id="guruRows"></tbody></table></div></div>
+    <h2 style="margin-top:28px">Agihan mengikut kelas</h2>
+    <p class="muted">Hijau: seorang guru pilihan utama · Kuning: bertindih atau hanya calon “boleh ajar” · Merah: belum ada guru.</p>
+    <div id="sumKelas"></div>
+  </section>
+
+  <section id="v-tetapan" hidden>
+    <div class="card" id="gsCard" hidden>
+      <h2>Muat rumusan dari Google Sheets</h2>
+      <p class="muted">Masukkan kunci pentadbir (ADMIN_KEY yang ditetapkan dalam Apps Script). Kunci disimpan dalam pelayar ini sahaja.</p>
+      <div class="grid"><div><label for="akey">Kunci pentadbir</label><input id="akey" type="password" autocomplete="off"></div></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="loadGs">Muat rumusan</button></div>
+      <p class="muted">Senarai kelas, guru dan tarikh tutup diubah dalam fail <b>index.html</b> (bahagian KONFIGURASI), kemudian push ke GitHub.</p>
+    </div>
+    <div class="card" id="cfgCard">
+      <h2>Senarai kelas 2027</h2>
+      <p class="muted">Satu kelas setiap baris: <b>nama kelas, tahun</b> (1–6). Tahun 1 memaparkan subjek KP2027; Tahun 2–6 memaparkan subjek KSSR Semakan 2017.</p>
+      <textarea id="clsTxt" rows="9"></textarea>
+      <div class="grid" style="margin-top:12px"><div><label for="tutup">Tarikh tutup borang</label><input type="date" id="tutup"></div></div>
+      <h2 style="margin-top:20px">Senarai guru 2027</h2>
+      <p class="muted">Satu guru setiap baris: <b>nama, jawatan</b> (jawatan boleh dikosongkan). Guru yang telah bertukar tidak perlu disenaraikan.</p>
+      <textarea id="guruTxt" rows="10"></textarea>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="saveCfg">Simpan tetapan</button></div>
+    </div>
+    <div class="card">
+      <h2>Masukkan borang yang dihantar melalui WhatsApp</h2>
+      <p class="muted">Tampal teks penuh yang diterima daripada guru (mesti ada baris “Kod: P27:…”).</p>
+      <textarea id="impTxt" rows="6"></textarea>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="imp">Masukkan ke rumusan</button></div>
+    </div>
+  </section>
+
+  <p class="note">Senarai mata pelajaran KP2027 Tahap I berdasarkan senarai rasmi yang diumumkan KPM (BPK); semak semula dengan surat pekeliling/DSKP terkini sebelum agihan dimuktamadkan. Pembentukan Karakter ialah program 60 minit seminggu, bukan mata pelajaran.</p>
+</div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// ===================== KONFIGURASI =====================
+// URL Web App Apps Script (berakhir dengan /exec). Kosong = mod WhatsApp sahaja.
+const SCRIPT_URL='';
+// Tarikh tutup borang (YYYY-MM-DD). Kosong = tiada tarikh tutup.
+const TUTUP='';
+// Senarai kelas (DEF) dan guru (DEFG) ada di bawah.
+// ======================================================
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT=["Teras","Wajib","Tambahan","Program"];
+const S=(c,n,k)=>({c,n,k});
+const TAMB=[S("BKD","Bahasa Kadazandusun","Tambahan"),S("BA","Bahasa Arab","Tambahan"),S("BCSK","Bahasa Cina SK","Tambahan")];
+const KP27=[S("BM","Bahasa Melayu","Teras"),S("BI","Bahasa Inggeris","Teras"),S("MT","Matematik","Teras"),S("PI","Pendidikan Islam","Teras"),S("PM","Pendidikan Moral","Teras"),S("ADM","Alam dan Manusia: Pembelajaran Bersepadu","Teras"),S("PJ","Pendidikan Jasmani","Wajib"),...TAMB,S("BIM","Bahasa Isyarat Malaysia","Tambahan"),S("PPK","Pembentukan Karakter","Program")];
+const BASE=[S("BM","Bahasa Melayu","Teras"),S("BI","Bahasa Inggeris","Teras"),S("MT","Matematik","Teras"),S("SN","Sains","Teras"),S("PI","Pendidikan Islam","Teras"),S("PM","Pendidikan Moral","Teras")];
+const WJB=[S("PJ","Pendidikan Jasmani","Wajib"),S("PK","Pendidikan Kesihatan","Wajib"),S("PSV","Pendidikan Seni Visual","Wajib"),S("MZ","Pendidikan Muzik","Wajib")];
+const K23=[...BASE,...WJB,...TAMB];
+const K46=[...BASE,S("SJ","Sejarah","Teras"),...WJB,S("RBT","Reka Bentuk dan Teknologi","Wajib"),S("TMK","Teknologi Maklumat dan Komunikasi","Wajib"),...TAMB];
+const subj=t=>t===1?KP27:(t<=3?K23:K46);
+const kur=t=>t===1?"KP2027 (baharu)":"KSSR Semakan 2017";
+const JAW=["Guru Besar","PK Pentadbiran","PK Hal Ehwal Murid","PK Kokurikulum","Guru Akademik Biasa","Guru Pendidikan Khas","Guru Prasekolah","Guru Bimbingan dan Kaunseling","Guru Interim / Ganti","Lain-lain"];
+const DEF=[["1 BAIDURI",1],["2 NILAM",2],["3 INTAN",3],["4 KRISTAL",4],["5 MUTIARA",5],["6 DELIMA",6]].map(([n,t])=>({n,t}));
+const DEFG=[["Jimmy Patrick Gantor","Guru Besar"],["Andrew Bin Justine","PK Pentadbiran"],["Fazilah Binti Ali","PK Hal Ehwal Murid"],["Oktovyanti Koh","PK Kokurikulum"],["Betty Bin Jim",""],["Jida Minses",""],["Mohd Khairul Aiman Mohd Yusof",""],["Stenley Dominic",""],["Taimah Binti Ilok",""]].map(([n,j])=>({n,j}));
+const LAIN='__lain__';
+let cfg={classes:DEF,guru:DEFG,tutup:TUTUP};
+let mine={nama:"",jawatan:"",opsyen:"",catatan:"",picks:{}};
+let all=[],db=null,uid=null,owner=false,canWrite=false,online=false,gotMine=false,draftAt=0,standalone=false;
+
+const toastEl=$('#toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),3500)};
+const pack=m=>({nama:m.nama.trim(),jawatan:m.jawatan,opsyen:m.opsyen.trim(),catatan:m.catatan.trim(),picks:Object.entries(m.picks).map(([k,v])=>({k,v})),at:Date.now()});
+const unpack=d=>{const p={};(Array.isArray(d.picks)?d.picks:[]).forEach(x=>{if(x&&typeof x.k==='string'&&(x.v===1||x.v===2))p[x.k]=x.v});return{nama:String(d.nama||''),jawatan:String(d.jawatan||''),opsyen:String(d.opsyen||''),catatan:String(d.catatan||''),picks:p,at:+d.at||0}};
+const sname=k=>{const [cn,code]=k.split('|');const c=cfg.classes.find(x=>x.n===cn);const s=c&&subj(c.t).find(x=>x.c===code);return s?s.n:code};
+
+$('#jawatan').innerHTML+=JAW.map(j=>`<option>${esc(j)}</option>`).join('');
+const draft=()=>{draftAt=Date.now();try{localStorage.setItem('p27draft',JSON.stringify({...pack(mine),at:draftAt}))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem('p27draft')||'null');if(d){mine=unpack(d);draftAt=mine.at}}catch(e){}
+function renderNama(){const sel=$('#namaSel'),inList=cfg.guru.some(g=>g.n===mine.nama);sel.innerHTML='<option value="">— Pilih nama anda —</option>'+cfg.guru.map(g=>`<option value="${esc(g.n)}">${esc(g.n)}</option>`).join('')+`<option value="${LAIN}">Guru baharu / nama tiada dalam senarai</option>`;sel.value=inList?mine.nama:(mine.nama?LAIN:'');$('#nama').hidden=sel.value!==LAIN}
+const fillInputs=()=>{for(const f of['nama','jawatan','opsyen','catatan'])$('#'+f).value=mine[f];renderNama()};
+$('#namaSel').addEventListener('change',e=>{const v=e.target.value;if(v===LAIN){mine.nama='';$('#nama').value='';$('#nama').hidden=false;$('#nama').focus()}else{mine.nama=v;$('#nama').hidden=true;const g=cfg.guru.find(x=>x.n===v);if(g&&g.j&&!mine.jawatan){mine.jawatan=g.j;$('#jawatan').value=g.j}}draft()});
+for(const f of['nama','jawatan','opsyen','catatan'])$('#'+f).addEventListener('input',e=>{mine[f]=e.target.value;draft()});
+
+function chip(key,label,v){return `<button type="button" class="chip" data-k="${esc(key)}" data-v="${v||0}" aria-label="${esc(label)}"><span>${esc(label)}</span><b>${v==1?'Utama':v==2?'Boleh':''}</b></button>`}
+function count(){const v=Object.values(mine.picks);$('#cnt').textContent=`${v.filter(x=>x==1).length} pilihan utama · ${v.filter(x=>x==2).length} boleh ajar`}
+function renderForm(){
+  $('#kelas').innerHTML=cfg.classes.map(c=>{const L=subj(c.t);return `<section class="kls"><div class="kh"><h3>${esc(c.n)}</h3><span class="tag${c.t===1?' baru':''}">Tahun ${c.t} · ${kur(c.t)}</span></div>${CAT.map(k=>{const g=L.filter(s=>s.k===k);return g.length?`<div class="grp"><p>${k}</p><div class="chips">${g.map(s=>chip(c.n+'|'+s.c,s.n,mine.picks[c.n+'|'+s.c])).join('')}</div></div>`:''}).join('')}</section>`}).join('');
+  count();
+}
+$('#kelas').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const v=((+mine.picks[k]||0)+1)%3;if(v)mine.picks[k]=v;else delete mine.picks[k];b.dataset.v=v;b.querySelector('b').textContent=v==1?'Utama':v==2?'Boleh':'';count();draft()});
+
+function textOut(){
+  const p=Object.entries(mine.picks),u=p.filter(x=>x[1]==1),b=p.filter(x=>x[1]==2);
+  const line=([k])=>`• ${k.split('|')[0]} – ${sname(k)}`;
+  const code='P27:'+btoa(unescape(encodeURIComponent(JSON.stringify(pack(mine)))));
+  return `BORANG PILIHAN MATA PELAJARAN 2027 – SK KIANDONGO\nNama: ${mine.nama.trim()}\nJawatan: ${mine.jawatan||'-'}\nOpsyen: ${mine.opsyen.trim()||'-'}\n\nPILIHAN UTAMA (${u.length}):\n${u.map(line).join('\n')||'-'}\n\nBOLEH AJAR (${b.length}):\n${b.map(line).join('\n')||'-'}\n\nCatatan: ${mine.catatan.trim()||'-'}\n\nKod: ${code}`;
+}
+async function copy(txt,okMsg){try{await navigator.clipboard.writeText(txt);toast(okMsg)}catch(e){toast('Salinan disekat pelayar. Pilih teks dan salin secara manual.')}}
+$('#copyOut').addEventListener('click',()=>copy($('#out').value,'Teks disalin. Tampal dan hantar kepada pentadbir.'));
+
+function showOut(){$('#out').value=textOut();$('#outBox').hidden=false;$('#outBox').scrollIntoView({behavior:'smooth'})}
+const payload=(m,src)=>({...pack(m),src,rows:Object.entries(m.picks).map(([k,v])=>{const kelas=k.split('|')[0],c=cfg.classes.find(x=>x.n===kelas);return{kelas,tahun:c?c.t:'',subjek:sname(k),tahap:v==1?'Utama':'Boleh ajar'}})});
+async function gsPost(data){const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||'ralat');return j}
+async function loadGs(){const k=$('#akey').value.trim();if(!SCRIPT_URL)return toast('SCRIPT_URL belum diisi dalam index.html.');if(!k)return toast('Masukkan kunci pentadbir di tab Tetapan.');
+  try{const r=await fetch(SCRIPT_URL+'?key='+encodeURIComponent(k));const j=await r.json();if(!j.ok)throw new Error(j.error);all=(j.data||[]).map(d=>({id:String(d.nama),...unpack(d)}));try{localStorage.setItem('p27key',k)}catch(e){}renderSum();toast(`${all.length} borang dimuat.`);if(location.hash!=='#rumusan')location.hash='rumusan'}
+  catch(e){toast('Gagal memuat: '+(e.message||'semak kunci/URL'))}}
+$('#loadGs').addEventListener('click',loadGs);$('#reload').addEventListener('click',loadGs);
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!mine.nama.trim()){($('#nama').hidden?$('#namaSel'):$('#nama')).focus();return toast('Sila pilih atau isi nama anda.')}
+  if(!Object.keys(mine.picks).length)return toast('Pilih sekurang-kurangnya satu mata pelajaran.');
+  if(!online&&SCRIPT_URL){const btn=$('#hantar');btn.disabled=true;btn.textContent='Menghantar…';
+    try{const j=await gsPost(payload(mine,'web'));toast(j.updated?'Pilihan anda dikemas kini. Terima kasih!':'Pilihan anda telah dihantar. Terima kasih!');$('#outBox').hidden=true}
+    catch(err){showOut();toast('Gagal menghantar. Salin teks di bawah dan hantar melalui WhatsApp.')}
+    btn.disabled=false;setMode();return}
+  if(!online||!canWrite||!uid){showOut();return}
+  const btn=$('#hantar');btn.disabled=true;
+  try{await db.collection('pilihan').doc(uid).set(pack(mine));toast('Pilihan anda telah disimpan. Terima kasih!')}
+  catch(err){if(err&&err.code==='invalid_argument'){canWrite=false;setMode();$('#out').value=textOut();$('#outBox').hidden=false;toast('Akaun anda tiada akses simpan. Sila salin teks dan hantar kepada pentadbir.')}else toast('Gagal menyimpan. Cuba lagi sebentar.')}
+  btn.disabled=false;
+});
+
+function analyse(){
+  const M={};all.forEach(d=>Object.entries(d.picks).forEach(([k,v])=>{const m=M[k]||(M[k]={u:[],b:[]});(v==1?m.u:m.b).push(d.nama||'Tanpa nama')}));
+  const rows=[];cfg.classes.forEach(c=>subj(c.t).forEach(s=>{const m=M[c.n+'|'+s.c]||{u:[],b:[]};const st=m.u.length>1?['mid','Bertindih']:m.u.length===1?['ok','Ada guru']:m.b.length?['mid','Calon sahaja']:['bad','Kosong'];rows.push({c,s,m,st})}));
+  return rows;
+}
+const fmt=t=>t?new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'}):'-';
+function renderSum(){
+  const R=analyse(),tot=R.length,kos=R.filter(r=>r.st[1]==='Kosong').length,bt=R.filter(r=>r.st[1]==='Bertindih').length;
+  $('#stats').innerHTML=[[`${all.length}/${cfg.guru.length}`,'guru telah menghantar'],[`${tot-kos}/${tot}`,'slot subjek ada calon'],[bt,'slot bertindih'],[kos,'slot masih kosong']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  const sudah=new Set(all.map(d=>d.nama.trim().toLowerCase())),belum=cfg.guru.filter(g=>!sudah.has(g.n.toLowerCase()));$('#belum').textContent=belum.length?'Belum menghantar: '+belum.map(g=>g.n).join(', '):'Semua guru dalam senarai telah menghantar.';
+  $('#sumKelas').innerHTML=cfg.classes.map(c=>`<section class="kls"><div class="kh"><h3>${esc(c.n)}</h3><span class="tag${c.t===1?' baru':''}">Tahun ${c.t} · ${kur(c.t)}</span></div><table class="stack"><thead><tr><th>Mata pelajaran</th><th>Pilihan utama</th><th>Boleh ajar</th><th>Status</th></tr></thead><tbody>${R.filter(r=>r.c===c).map(r=>`<tr class="${r.st[0]}"><td>${esc(r.s.n)}</td><td>${esc(r.m.u.join(', '))}</td><td>${esc(r.m.b.join(', '))}</td><td><span class="st">${r.st[1]}</span></td></tr>`).join('')}</tbody></table></section>`).join('');
+  const G=[...all].sort((a,b)=>a.nama.localeCompare(b.nama));
+  $('#guruRows').innerHTML=G.length?G.map(d=>{const v=Object.values(d.picks);return `<tr><td>${esc(d.nama)}</td><td>${esc(d.jawatan)}</td><td>${esc(d.opsyen)}</td><td class="n">${v.filter(x=>x==1).length}</td><td class="n">${v.filter(x=>x==2).length}</td><td class="n">${fmt(d.at)}</td><td>${owner?`<button type="button" class="btn del" data-id="${esc(d.id)}">Padam</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="muted">Belum ada borang dihantar.</td></tr>`;
+}
+$('#guruRows').addEventListener('click',async e=>{const b=e.target.closest('.del');if(!b||!db)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pasti padam?';setTimeout(()=>{b.dataset.c='';b.textContent='Padam'},4000);return}try{await db.collection('pilihan').doc(b.dataset.id).delete();toast('Borang dipadam.')}catch(err){toast('Gagal memadam.')}});
+const tsv=a=>a.map(r=>r.map(x=>String(x??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+$('#cpKelas').addEventListener('click',()=>copy(tsv([['Kelas','Tahun','Kurikulum','Mata Pelajaran','Kategori','Pilihan Utama','Boleh Ajar','Status'],...analyse().map(r=>[r.c.n,r.c.t,kur(r.c.t),r.s.n,r.s.k,r.m.u.join(', '),r.m.b.join(', '),r.st[1]])]),'Jadual disalin. Tampal di Excel / Google Sheets.'));
+$('#cpGuru').addEventListener('click',()=>{const rows=[['Nama','Jawatan','Opsyen','Kelas','Mata Pelajaran','Tahap Pilihan','Catatan']];all.forEach(d=>Object.entries(d.picks).forEach(([k,v])=>rows.push([d.nama,d.jawatan,d.opsyen,k.split('|')[0],sname(k),v==1?'Utama':'Boleh ajar',d.catatan])));copy(tsv(rows),'Senarai guru disalin.')});
+
+function renderCfg(){$('#clsTxt').value=cfg.classes.map(c=>`${c.n}, ${c.t}`).join('\n');$('#guruTxt').value=cfg.guru.map(g=>g.j?`${g.n}, ${g.j}`:g.n).join('\n');$('#tutup').value=cfg.tutup;const m=$('#tutupMsg');if(cfg.tutup){const past=new Date(cfg.tutup+'T23:59:59')<new Date();m.hidden=false;m.textContent=past?`Borang telah ditutup pada ${fmt(new Date(cfg.tutup).getTime())}. Hubungi pentadbir untuk pindaan.`:`Tarikh tutup: ${new Date(cfg.tutup).toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}.`}else m.hidden=true}
+$('#saveCfg').addEventListener('click',async()=>{
+  const seen=new Set(),cl=[];
+  for(const ln of $('#clsTxt').value.split('\n')){const t=ln.trim();if(!t)continue;const m=t.match(/^(.+?)\s*[,;|]\s*([1-6])$/);if(!m)return toast('Format salah: "'+t+'". Guna: nama kelas, tahun');const n=m[1].replace(/\|/g,'/').trim();if(seen.has(n))return toast('Nama kelas berulang: '+n);seen.add(n);cl.push({n,t:+m[2]})}
+  if(!cl.length)return toast('Senarai kelas kosong.');
+  const gs=new Set(),gl=[];for(const ln of $('#guruTxt').value.split('\n')){const t=ln.trim();if(!t)continue;const i=t.indexOf(','),n=(i<0?t:t.slice(0,i)).trim(),j=i<0?'':t.slice(i+1).trim();if(!n||gs.has(n.toLowerCase()))continue;gs.add(n.toLowerCase());gl.push({n,j})}
+  if(!gl.length)return toast('Senarai guru kosong.');
+  try{await db.doc('config/main').set({classes:cl,guru:gl,tutup:$('#tutup').value});toast('Tetapan disimpan.')}catch(e){toast('Gagal menyimpan tetapan.')}
+});
+$('#imp').addEventListener('click',async()=>{
+  const m=$('#impTxt').value.match(/P27:([A-Za-z0-9+/=]+)/);if(!m)return toast('Baris “Kod: P27:…” tidak dijumpai.');
+  let d;try{d=unpack(JSON.parse(decodeURIComponent(escape(atob(m[1])))))}catch(e){return toast('Kod rosak atau tidak lengkap.')}
+  if(!d.nama)return toast('Kod tiada nama guru.');
+  if(!online){if(!SCRIPT_URL)return toast('SCRIPT_URL belum diisi.');try{await gsPost(payload(d,'whatsapp'));$('#impTxt').value='';toast(`Borang ${d.nama} dimasukkan ke Google Sheets.`);if($('#akey').value)loadGs()}catch(e){toast('Gagal memasukkan borang.')}return}
+  try{await db.collection('pilihan').doc('wa-'+d.nama.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60)).set({...pack(d),at:d.at||Date.now(),src:'whatsapp'});$('#impTxt').value='';toast(`Borang ${d.nama} dimasukkan.`)}catch(e){toast('Gagal memasukkan borang.')}
+});
+
+function setMode(t){const m=$('#mode');
+  if(t==='lambat'){m.className='mode off';m.textContent='Pangkalan data belum dapat dicapai. Anda masih boleh mengisi borang; tekan butang di bawah untuk menjana teks dan hantar kepada pentadbir.';return}
+  if(!online&&SCRIPT_URL){m.className='mode';m.textContent='Pilihan anda dihantar terus ke Google Sheets sekolah. Hantar semula bila-bila masa sebelum tarikh tutup untuk mengemas kini.';$('#hantar').textContent='Hantar pilihan';return}
+  if(online&&canWrite){m.className='mode';m.textContent='Disambungkan. Pilihan anda disimpan terus dan boleh dikemas kini sebelum tarikh tutup.';$('#hantar').textContent='Simpan pilihan'}
+  else{m.className='mode off';m.textContent='Mod salin: borang ini tidak dapat menyimpan terus. Isi borang, tekan “Jana teks”, kemudian hantar kepada pentadbir melalui WhatsApp.';$('#hantar').textContent='Jana teks untuk dihantar'}
+}
+function route(){const t=(location.hash||'#borang').slice(1);const v=['borang','rumusan','tetapan'].includes(t)&&(t!=='tetapan'||owner||standalone)?t:'borang';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===v));['borang','rumusan','tetapan'].forEach(x=>$('#v-'+x).hidden=x!==v)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t});
+addEventListener('hashchange',route);
+
+fillInputs();renderForm();renderSum();renderCfg();route();
+function goStandalone(){standalone=true;online=false;$('#tabSet').hidden=false;$('#cfgCard').hidden=true;$('#gsCard').hidden=false;$('#reload').hidden=false;try{$('#akey').value=localStorage.getItem('p27key')||''}catch(e){}setMode();route()}
+(async()=>{
+  const timer=setTimeout(()=>setMode('lambat'),10000);
+  const C=window.claude;
+  if(!C||typeof C.use!=='function'){clearTimeout(timer);goStandalone();return}
+  try{db=await C.use('db')}catch(e){db=null}
+  let user=null;try{user=await C.use('user')}catch(e){}
+  if(user){try{uid=await user.id()}catch(e){}try{owner=(await user.isOwner())??false}catch(e){}try{const w=await user.can('data.write');canWrite=w!==false}catch(e){canWrite=true}}
+  if(!db){clearTimeout(timer);goStandalone();return}
+  online=true;if(!uid)canWrite=false;
+  $('#tabSet').hidden=!owner;route();setMode();
+  db.doc('config/main').onSnapshot(s=>{if(s.exists){const d=s.data()||{};const cl=(Array.isArray(d.classes)?d.classes:[]).filter(c=>c&&typeof c.n==='string'&&c.t>=1&&c.t<=6).map(c=>({n:c.n,t:+c.t}));if(cl.length)cfg.classes=cl;const gl=(Array.isArray(d.guru)?d.guru:[]).filter(g=>g&&typeof g.n==='string'&&g.n.trim()).map(g=>({n:g.n,j:typeof g.j==='string'?g.j:''}));if(gl.length)cfg.guru=gl;renderNama();cfg.tutup=typeof d.tutup==='string'?d.tutup:''}renderForm();renderSum();renderCfg()},()=>{});
+  db.collection('pilihan').onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(timer);
+    all=s.docs.map(d=>({id:d.id,...unpack(d.data()||{})}));
+    if(uid&&!gotMine&&!s.metadata.fromCache){gotMine=true;const me=all.find(d=>d.id===uid);if(me&&me.at>draftAt){mine=me;fillInputs();renderForm()}}
+    renderSum();
+  },()=>{clearTimeout(timer);online=false;setMode()});
+})();
+}
+</script>
+</body>
+</html>

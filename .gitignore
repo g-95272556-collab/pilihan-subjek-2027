@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Apps Script CLI (clasp) – jangan commit kredensial
+.clasprc.json
+.clasp.json
+
+# Lain-lain
+*.log
+node_modules/
