@@ -117,12 +117,6 @@ pre,.scroll{overflow-x:auto}
         <label for="catatan">Catatan kepada pentadbir (pilihan)</label>
         <textarea id="catatan" placeholder="cth. Mahu kekal guru kelas 3 INTAN; boleh ambil kokurikulum muzik"></textarea>
       </div>
-      <div class="card" id="outBox" hidden>
-        <h2>Teks untuk dihantar</h2>
-        <p class="muted">Salin teks ini dan hantar kepada pentadbir (WhatsApp/Telegram). Baris “Kod” membolehkan pentadbir memasukkannya terus ke rumusan.</p>
-        <textarea id="out" rows="10" readonly></textarea>
-        <div class="row" style="margin-top:10px"><button type="button" class="btn" id="copyOut">Salin teks</button></div>
-      </div>
       <div class="bar"><span id="cnt" class="muted">0 pilihan</span><button class="btn" id="hantar">Simpan pilihan</button></div>
     </form>
   </section>
@@ -158,12 +152,6 @@ pre,.scroll{overflow-x:auto}
       <textarea id="guruTxt" rows="10"></textarea>
       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="saveCfg">Simpan tetapan</button></div>
     </div>
-    <div class="card">
-      <h2>Masukkan borang yang dihantar melalui WhatsApp</h2>
-      <p class="muted">Tampal teks penuh yang diterima daripada guru (mesti ada baris “Kod: P27:…”).</p>
-      <textarea id="impTxt" rows="6"></textarea>
-      <div class="row" style="margin-top:12px"><button type="button" class="btn" id="imp">Masukkan ke rumusan</button></div>
-    </div>
   </section>
 
   <p class="note">Senarai mata pelajaran KP2027 Tahap I berdasarkan senarai rasmi yang diumumkan KPM (BPK); semak semula dengan surat pekeliling/DSKP terkini sebelum agihan dimuktamadkan. Pembentukan Karakter ialah program 60 minit seminggu, bukan mata pelajaran.</p>
@@ -174,8 +162,8 @@ pre,.scroll{overflow-x:auto}
 {
 const $=s=>document.querySelector(s);
 // ===================== KONFIGURASI =====================
-// URL Web App Apps Script (berakhir dengan /exec). Kosong = mod WhatsApp sahaja.
-const SCRIPT_URL='';
+// URL Web App Apps Script (berakhir dengan /exec). Kosong = borang belum boleh menghantar.
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycby3i6LM4CsJvZsfbve294UfnOK6Q059eRn5otjKeAIJNAS-s7St2KJNgd2dpng21ZJ5/exec';
 // Tarikh tutup borang (YYYY-MM-DD). Kosong = tiada tarikh tutup.
 const TUTUP='';
 // Senarai kelas (DEF) dan guru (DEFG) ada di bawah.
@@ -221,16 +209,8 @@ function renderForm(){
 }
 $('#kelas').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const v=((+mine.picks[k]||0)+1)%3;if(v)mine.picks[k]=v;else delete mine.picks[k];b.dataset.v=v;b.querySelector('b').textContent=v==1?'Utama':v==2?'Boleh':'';count();draft()});
 
-function textOut(){
-  const p=Object.entries(mine.picks),u=p.filter(x=>x[1]==1),b=p.filter(x=>x[1]==2);
-  const line=([k])=>`• ${k.split('|')[0]} – ${sname(k)}`;
-  const code='P27:'+btoa(unescape(encodeURIComponent(JSON.stringify(pack(mine)))));
-  return `BORANG PILIHAN MATA PELAJARAN 2027 – SK KIANDONGO\nNama: ${mine.nama.trim()}\nJawatan: ${mine.jawatan||'-'}\nOpsyen: ${mine.opsyen.trim()||'-'}\n\nPILIHAN UTAMA (${u.length}):\n${u.map(line).join('\n')||'-'}\n\nBOLEH AJAR (${b.length}):\n${b.map(line).join('\n')||'-'}\n\nCatatan: ${mine.catatan.trim()||'-'}\n\nKod: ${code}`;
-}
 async function copy(txt,okMsg){try{await navigator.clipboard.writeText(txt);toast(okMsg)}catch(e){toast('Salinan disekat pelayar. Pilih teks dan salin secara manual.')}}
-$('#copyOut').addEventListener('click',()=>copy($('#out').value,'Teks disalin. Tampal dan hantar kepada pentadbir.'));
 
-function showOut(){$('#out').value=textOut();$('#outBox').hidden=false;$('#outBox').scrollIntoView({behavior:'smooth'})}
 const payload=(m,src)=>({...pack(m),src,rows:Object.entries(m.picks).map(([k,v])=>{const kelas=k.split('|')[0],c=cfg.classes.find(x=>x.n===kelas);return{kelas,tahun:c?c.t:'',subjek:sname(k),tahap:v==1?'Utama':'Boleh ajar'}})});
 async function gsPost(data){const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||'ralat');return j}
 async function loadGs(){const k=$('#akey').value.trim();if(!SCRIPT_URL)return toast('SCRIPT_URL belum diisi dalam index.html.');if(!k)return toast('Masukkan kunci pentadbir di tab Tetapan.');
@@ -242,13 +222,13 @@ $('#f').addEventListener('submit',async e=>{
   if(!mine.nama.trim()){($('#nama').hidden?$('#namaSel'):$('#nama')).focus();return toast('Sila pilih atau isi nama anda.')}
   if(!Object.keys(mine.picks).length)return toast('Pilih sekurang-kurangnya satu mata pelajaran.');
   if(!online&&SCRIPT_URL){const btn=$('#hantar');btn.disabled=true;btn.textContent='Menghantar…';
-    try{const j=await gsPost(payload(mine,'web'));toast(j.updated?'Pilihan anda dikemas kini. Terima kasih!':'Pilihan anda telah dihantar. Terima kasih!');$('#outBox').hidden=true}
-    catch(err){showOut();toast('Gagal menghantar. Salin teks di bawah dan hantar melalui WhatsApp.')}
+    try{const j=await gsPost(payload(mine,'web'));toast(j.updated?'Pilihan anda dikemas kini. Terima kasih!':'Pilihan anda telah dihantar. Terima kasih!')}
+    catch(err){toast('Gagal menghantar. Semak sambungan internet dan cuba lagi.')}
     btn.disabled=false;setMode();return}
-  if(!online||!canWrite||!uid){showOut();return}
+  if(!online||!canWrite||!uid)return toast(online?'Akaun anda tiada akses simpan. Hubungi pentadbir.':'Borang belum disambungkan. Hubungi pentadbir.');
   const btn=$('#hantar');btn.disabled=true;
   try{await db.collection('pilihan').doc(uid).set(pack(mine));toast('Pilihan anda telah disimpan. Terima kasih!')}
-  catch(err){if(err&&err.code==='invalid_argument'){canWrite=false;setMode();$('#out').value=textOut();$('#outBox').hidden=false;toast('Akaun anda tiada akses simpan. Sila salin teks dan hantar kepada pentadbir.')}else toast('Gagal menyimpan. Cuba lagi sebentar.')}
+  catch(err){if(err&&err.code==='invalid_argument'){canWrite=false;setMode();toast('Akaun anda tiada akses simpan. Hubungi pentadbir.')}else toast('Gagal menyimpan. Cuba lagi sebentar.')}
   btn.disabled=false;
 });
 
@@ -280,19 +260,11 @@ $('#saveCfg').addEventListener('click',async()=>{
   if(!gl.length)return toast('Senarai guru kosong.');
   try{await db.doc('config/main').set({classes:cl,guru:gl,tutup:$('#tutup').value});toast('Tetapan disimpan.')}catch(e){toast('Gagal menyimpan tetapan.')}
 });
-$('#imp').addEventListener('click',async()=>{
-  const m=$('#impTxt').value.match(/P27:([A-Za-z0-9+/=]+)/);if(!m)return toast('Baris “Kod: P27:…” tidak dijumpai.');
-  let d;try{d=unpack(JSON.parse(decodeURIComponent(escape(atob(m[1])))))}catch(e){return toast('Kod rosak atau tidak lengkap.')}
-  if(!d.nama)return toast('Kod tiada nama guru.');
-  if(!online){if(!SCRIPT_URL)return toast('SCRIPT_URL belum diisi.');try{await gsPost(payload(d,'whatsapp'));$('#impTxt').value='';toast(`Borang ${d.nama} dimasukkan ke Google Sheets.`);if($('#akey').value)loadGs()}catch(e){toast('Gagal memasukkan borang.')}return}
-  try{await db.collection('pilihan').doc('wa-'+d.nama.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60)).set({...pack(d),at:d.at||Date.now(),src:'whatsapp'});$('#impTxt').value='';toast(`Borang ${d.nama} dimasukkan.`)}catch(e){toast('Gagal memasukkan borang.')}
-});
-
 function setMode(t){const m=$('#mode');
-  if(t==='lambat'){m.className='mode off';m.textContent='Pangkalan data belum dapat dicapai. Anda masih boleh mengisi borang; tekan butang di bawah untuk menjana teks dan hantar kepada pentadbir.';return}
+  if(t==='lambat'){m.className='mode off';m.textContent='Pangkalan data belum dapat dicapai. Pilihan anda kekal sebagai draf dalam pelayar ini; cuba hantar semula sebentar lagi.';return}
   if(!online&&SCRIPT_URL){m.className='mode';m.textContent='Pilihan anda dihantar terus ke Google Sheets sekolah. Hantar semula bila-bila masa sebelum tarikh tutup untuk mengemas kini.';$('#hantar').textContent='Hantar pilihan';return}
   if(online&&canWrite){m.className='mode';m.textContent='Disambungkan. Pilihan anda disimpan terus dan boleh dikemas kini sebelum tarikh tutup.';$('#hantar').textContent='Simpan pilihan'}
-  else{m.className='mode off';m.textContent='Mod salin: borang ini tidak dapat menyimpan terus. Isi borang, tekan “Jana teks”, kemudian hantar kepada pentadbir melalui WhatsApp.';$('#hantar').textContent='Jana teks untuk dihantar'}
+  else{m.className='mode off';m.textContent='Borang ini belum dapat menyimpan pilihan. Hubungi pentadbir.';$('#hantar').textContent='Hantar pilihan'}
 }
 function route(){const t=(location.hash||'#borang').slice(1);const v=['borang','rumusan','tetapan'].includes(t)&&(t!=='tetapan'||owner||standalone)?t:'borang';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===v));['borang','rumusan','tetapan'].forEach(x=>$('#v-'+x).hidden=x!==v)}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t});

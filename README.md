@@ -2,7 +2,7 @@
 
 Borang web statik (GitHub Pages) untuk guru SK Kiandongo memilih mata pelajaran dan kelas bagi sesi 2027.
 Guru **tidak perlu akaun**. Pilihan dihantar terus ke Google Sheets sekolah melalui Google Apps Script.
-WhatsApp kekal sebagai sandaran jika penghantaran gagal.
+Jika penghantaran gagal, pilihan kekal sebagai draf dalam pelayar guru dan boleh dihantar semula.
 
 - Tahun 1 (1 BAIDURI): subjek **Kurikulum Persekolahan 2027 (KP2027)**
 - Tahun 2–6 (NILAM, INTAN, KRISTAL, MUTIARA, DELIMA): subjek **KSSR Semakan 2017**
@@ -11,13 +11,30 @@ WhatsApp kekal sebagai sandaran jika penghantaran gagal.
 
 ```
 index.html            Borang + rumusan (satu fail, tiada dependency)
-apps-script/Code.gs   Backend Google Apps Script (salin ke Google Sheets)
+apps-script/Code.gs   Backend Google Apps Script
+apps-script/appsscript.json  Manifest (zon masa, skop, tetapan Web App)
 README.md
 .gitignore
 LICENSE
 ```
 
 ---
+
+## Deployment semasa (melalui clasp)
+
+Sheet dan Web App sudah dicipta dengan `clasp` (fail `.clasp.json` tempatan, tidak di-commit):
+
+- Google Sheet: <https://docs.google.com/spreadsheets/d/1vkkXPRPlmfblEU8KqiqsnD5zi5PLLt-X3gjIzsP2ZMM/edit>
+- Editor Apps Script: <https://script.google.com/d/1JSiOtX8DTNkf6tZDFd06QCTqieho4JwHoHKBR0D1wwZUNXbBaJuQNgQ0/edit>
+
+Kemas kini backend selepas mengubah `Code.gs` (URL `/exec` kekal sama):
+
+```powershell
+clasp push -f
+clasp deploy -i AKfycby3i6LM4CsJvZsfbve294UfnOK6Q059eRn5otjKeAIJNAS-s7St2KJNgd2dpng21ZJ5 -d "kemas kini"
+```
+
+Langkah 1–2 di bawah ialah cara manual (tanpa clasp) jika perlu menyediakan semula dari awal.
 
 ## Langkah 1 – Sediakan Google Sheets + Apps Script
 
@@ -87,13 +104,12 @@ git push origin main
 **Guru**
 1. Buka pautan borang, pilih nama, dan ketik subjek bagi setiap kelas (sekali = Utama, dua kali = Boleh ajar, tiga kali = batal).
 2. Tekan **Hantar pilihan**. Hantar semula bila-bila masa untuk mengemas kini, kerana baris guru yang sama akan diganti.
-3. Jika gagal, salin teks yang dipaparkan dan hantar kepada pentadbir melalui WhatsApp.
+3. Jika gagal, semak sambungan internet dan tekan **Hantar pilihan** sekali lagi (pilihan kekal sebagai draf dalam pelayar).
 
 **Pentadbir**
 - **Data mentah:** Google Sheet → `Agihan` (satu baris bagi setiap pilihan; boleh tapis / pivot) dan `Pilihan` (satu baris bagi setiap guru).
 - **Rumusan visual:** Buka borang → tab **Tetapan pentadbir** → masukkan `ADMIN_KEY` → **Muat rumusan**.
   Tab **Rumusan agihan** menunjukkan status setiap kelas × subjek (hijau / kuning / merah) dan guru yang belum menghantar.
-- **Borang WhatsApp:** Tab **Tetapan pentadbir** → tampal teks penuh guru → **Masukkan ke rumusan**.
 
 ## Verifikasi
 

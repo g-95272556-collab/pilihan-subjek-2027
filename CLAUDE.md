@@ -4,7 +4,8 @@
 - Borang web statik untuk guru SK Kiandongo (PPD Telupid-Tongod, Sabah) memilih mata pelajaran + kelas bagi sesi 2027.
 - Hos: **GitHub Pages**, repo `g-95272556-collab/pilihan-subjek-2027`, branch `main`, root.
 - Backend: **Google Apps Script Web App** (`apps-script/Code.gs`) yang ditampal dalam Google Sheet sekolah.
-- Guru tidak perlu akaun. Jika POST gagal → borang jana teks + kod `P27:<base64 JSON>` untuk dihantar melalui WhatsApp, kemudian pentadbir tampal di tab Tetapan.
+- Guru tidak perlu akaun. Jika POST gagal → mesej ralat; pilihan kekal sebagai draf (`localStorage`) dan guru hantar semula.
+- **Tiada fungsi WhatsApp** (dibuang atas permintaan pentadbir, 3 Dis 2026) – jangan tambah semula.
 
 ## Peraturan wajib
 - Bahasa Melayu Malaysia untuk semua UI, komen dan dokumentasi.
@@ -21,7 +22,7 @@ README.md             Arahan setup Apps Script + GitHub Pages
 ```
 
 ## Konfigurasi dalam index.html (bahagian `KONFIGURASI`)
-- `SCRIPT_URL` – URL Web App `/exec` (kosong = mod WhatsApp sahaja). **Belum diisi.**
+- `SCRIPT_URL` – URL Web App `/exec` (kosong = borang tidak boleh menghantar). Sudah diisi; deployment dibuat dengan `clasp` (lihat README).
 - `TUTUP` – tarikh tutup `YYYY-MM-DD` (pilihan).
 - `DEF` – kelas 2027 (satu kelas setiap tahun; nama kelas ikut kohort naik):
   1 BAIDURI, 2 NILAM, 3 INTAN, 4 KRISTAL, 5 MUTIARA, 6 DELIMA.
@@ -44,9 +45,10 @@ README.md             Arahan setup Apps Script + GitHub Pages
 - Script Property: `ADMIN_KEY`.
 
 ## Status
-- [x] Borang, rumusan, tetapan, mod WhatsApp – diuji headless (Playwright) dengan endpoint tiruan; tiada ralat JS.
-- [ ] Cipta repo GitHub + push `main` + aktifkan Pages.
-- [ ] Deploy Apps Script, isi `SCRIPT_URL`, uji hujung-ke-hujung dengan Sheet sebenar.
+- [x] Borang, rumusan, tetapan – diuji headless (Playwright) dengan endpoint tiruan; tiada ralat JS.
+- [x] Cipta repo GitHub (awam) + push `main` + aktifkan Pages.
+- [x] Deploy Apps Script (clasp), isi `SCRIPT_URL`; `doGet`/`doPost` menjawab JSON secara awam.
+- [ ] Uji hujung-ke-hujung: hantar satu borang sebenar dan semak baris dalam sheet `Pilihan` dan `Agihan`.
 - [ ] (Pilihan) Jana Excel agihan akhir daripada sheet `Agihan` selepas tarikh tutup.
 
 ## Verifikasi pantas
