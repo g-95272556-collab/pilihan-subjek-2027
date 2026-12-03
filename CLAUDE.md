@@ -34,9 +34,9 @@ README.md             Arahan setup Apps Script + GitHub Pages
 
 ## Kurikulum
 - Tahun 1 → **KP2027** (`KP27`): BM, BI, Matematik, P. Islam, P. Moral, Alam dan Manusia: Pembelajaran Bersepadu (Teras);
-  P. Jasmani (Wajib); B. Kadazandusun, Bahasa Isyarat Malaysia (Tambahan); Pembentukan Karakter (Program, 60 minit/minggu).
+  P. Jasmani (Wajib); B. Kadazandusun (Tambahan); Pembentukan Karakter (Program, 60 minit/minggu).
 - Tahun 2–3 → KSSR Semakan 2017 (`K23`); Tahun 4–6 → `K46` (+ Sejarah, RBT, TMK).
-- Bahasa Arab dan Bahasa Cina SK **tidak ditawarkan** di SK Kiandongo (semua tahun) – jangan masukkan.
+- Bahasa Arab, Bahasa Cina SK dan Bahasa Isyarat Malaysia **tidak ditawarkan** di SK Kiandongo (semua tahun) – jangan masukkan.
 - Senarai KSSR T2–6 belum disahkan dengan DSKP – sahkan sebelum muktamad.
 
 ## Model data
