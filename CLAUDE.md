@@ -26,10 +26,10 @@ README.md             Arahan setup Apps Script + GitHub Pages
 - `TUTUP` – tarikh tutup `YYYY-MM-DD` (pilihan).
 - `DEF` – kelas 2027 (satu kelas setiap tahun; nama kelas ikut kohort naik):
   1 BAIDURI, 2 NILAM, 3 INTAN, 4 KRISTAL, 5 MUTIARA, 6 DELIMA.
-- `DEFG` – guru 2027 (9 orang):
+- `DEFG` – guru 2027 (10 orang):
   Jimmy Patrick Gantor (Guru Besar), Andrew Bin Justine (PK Pentadbiran), Fazilah Binti Ali (PK HEM),
   Oktovyanti Koh (PK Kokurikulum), Betty Bin Jim, Jida Minses, Mohd Khairul Aiman Mohd Yusof,
-  Stenley Dominic, Taimah Binti Ilok.
+  Nur Safwah Binti Jahili, Stenley Dominic, Taimah Binti Ilok.
   (Jemsan, Aloha, Amri telah bertukar – jangan masukkan.)
 
 ## Kurikulum
