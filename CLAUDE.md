@@ -17,7 +17,7 @@
 ## Struktur
 ```
 index.html            Borang, rumusan, tetapan (HTML+CSS+JS dalam satu fail)
-apps-script/Code.gs   doPost (simpan/upsert ikut nama) + doGet (?key=ADMIN_KEY → semua borang)
+apps-script/Code.gs   doPost (simpan/upsert ikut nama; `action:"padam"` + key → padam baris guru) + doGet (?key=ADMIN_KEY → semua borang)
 README.md             Arahan setup Apps Script + GitHub Pages
 ```
 
@@ -34,14 +34,16 @@ README.md             Arahan setup Apps Script + GitHub Pages
 
 ## Kurikulum
 - Tahun 1 → **KP2027** (`KP27`): BM, BI, Matematik, P. Islam, P. Moral, Alam dan Manusia: Pembelajaran Bersepadu (Teras);
-  P. Jasmani (Wajib); B. Kadazandusun, B. Arab, B. Cina SK, Bahasa Isyarat Malaysia (Tambahan); Pembentukan Karakter (Program, 60 minit/minggu).
+  P. Jasmani (Wajib); B. Kadazandusun, Bahasa Isyarat Malaysia (Tambahan); Pembentukan Karakter (Program, 60 minit/minggu).
 - Tahun 2–3 → KSSR Semakan 2017 (`K23`); Tahun 4–6 → `K46` (+ Sejarah, RBT, TMK).
+- Bahasa Arab dan Bahasa Cina SK **tidak ditawarkan** di SK Kiandongo (semua tahun) – jangan masukkan.
 - Senarai KSSR T2–6 belum disahkan dengan DSKP – sahkan sebelum muktamad.
 
 ## Model data
 - Pilihan guru: `picks = [{k:"<Kelas>|<KOD>", v:1|2}]` (1 = Utama, 2 = Boleh ajar).
 - POST body: `{nama, jawatan, opsyen, catatan, picks, at, src, rows:[{kelas,tahun,subjek,tahap}]}`.
 - Sheet `Pilihan` (1 baris/guru, upsert ikut nama) dan `Agihan` (1 baris/pilihan, diganti setiap hantar).
+- Padam (pentadbir sahaja): POST `{action:"padam", nama, key}` → buang baris guru daripada `Pilihan` dan `Agihan`.
 - Script Property: `ADMIN_KEY`.
 
 ## Status

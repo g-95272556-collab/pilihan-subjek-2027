@@ -50,6 +50,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     const nama = String(d.nama || '').trim();
     if (!nama) return out_({ ok: false, error: 'Nama kosong' });
+    if (d.action === 'padam') return padam_(nama, d.key);
     if (!Array.isArray(d.picks) || !d.picks.length) return out_({ ok: false, error: 'Tiada pilihan' });
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -89,6 +90,25 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Padam semua baris seorang guru daripada kedua-dua sheet (perlu ADMIN_KEY). Dipanggil di dalam kunci doPost. */
+function padam_(nama, kunci) {
+  const k = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!k || kunci !== k) return out_({ ok: false, error: 'Kunci pentadbir salah' });
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const key = nama.toLowerCase();
+  let n = 0;
+  [ensure_(ss, SHEET_P, HDR_P), ensure_(ss, SHEET_A, HDR_A)].forEach((sh, idx) => {
+    const v = sh.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) {
+      if (String(v[i][1]).replace(/^'/, '').trim().toLowerCase() === key) {
+        sh.deleteRow(i + 1);
+        if (idx === 0) n++;
+      }
+    }
+  });
+  return out_({ ok: true, deleted: n });
 }
 
 /** Pulangkan semua borang untuk tab Rumusan (perlu ?key=ADMIN_KEY). */

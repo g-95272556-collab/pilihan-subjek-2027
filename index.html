@@ -171,7 +171,7 @@ const TUTUP='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT=["Teras","Wajib","Tambahan","Program"];
 const S=(c,n,k)=>({c,n,k});
-const TAMB=[S("BKD","Bahasa Kadazandusun","Tambahan"),S("BA","Bahasa Arab","Tambahan"),S("BCSK","Bahasa Cina SK","Tambahan")];
+const TAMB=[S("BKD","Bahasa Kadazandusun","Tambahan")];
 const KP27=[S("BM","Bahasa Melayu","Teras"),S("BI","Bahasa Inggeris","Teras"),S("MT","Matematik","Teras"),S("PI","Pendidikan Islam","Teras"),S("PM","Pendidikan Moral","Teras"),S("ADM","Alam dan Manusia: Pembelajaran Bersepadu","Teras"),S("PJ","Pendidikan Jasmani","Wajib"),...TAMB,S("BIM","Bahasa Isyarat Malaysia","Tambahan"),S("PPK","Pembentukan Karakter","Program")];
 const BASE=[S("BM","Bahasa Melayu","Teras"),S("BI","Bahasa Inggeris","Teras"),S("MT","Matematik","Teras"),S("SN","Sains","Teras"),S("PI","Pendidikan Islam","Teras"),S("PM","Pendidikan Moral","Teras")];
 const WJB=[S("PJ","Pendidikan Jasmani","Wajib"),S("PK","Pendidikan Kesihatan","Wajib"),S("PSV","Pendidikan Seni Visual","Wajib"),S("MZ","Pendidikan Muzik","Wajib")];
@@ -185,7 +185,7 @@ const DEFG=[["Jimmy Patrick Gantor","Guru Besar"],["Andrew Bin Justine","PK Pent
 const LAIN='__lain__';
 let cfg={classes:DEF,guru:DEFG,tutup:TUTUP};
 let mine={nama:"",jawatan:"",opsyen:"",catatan:"",picks:{}};
-let all=[],db=null,uid=null,owner=false,canWrite=false,online=false,gotMine=false,draftAt=0,standalone=false;
+let all=[],db=null,uid=null,owner=false,canWrite=false,online=false,gotMine=false,draftAt=0,standalone=false,admin=false;
 
 const toastEl=$('#toast');let tt;
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),3500)};
@@ -214,7 +214,7 @@ async function copy(txt,okMsg){try{await navigator.clipboard.writeText(txt);toas
 const payload=(m,src)=>({...pack(m),src,rows:Object.entries(m.picks).map(([k,v])=>{const kelas=k.split('|')[0],c=cfg.classes.find(x=>x.n===kelas);return{kelas,tahun:c?c.t:'',subjek:sname(k),tahap:v==1?'Utama':'Boleh ajar'}})});
 async function gsPost(data){const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||'ralat');return j}
 async function loadGs(){const k=$('#akey').value.trim();if(!SCRIPT_URL)return toast('SCRIPT_URL belum diisi dalam index.html.');if(!k)return toast('Masukkan kunci pentadbir di tab Tetapan.');
-  try{const r=await fetch(SCRIPT_URL+'?key='+encodeURIComponent(k));const j=await r.json();if(!j.ok)throw new Error(j.error);all=(j.data||[]).map(d=>({id:String(d.nama),...unpack(d)}));try{localStorage.setItem('p27key',k)}catch(e){}renderSum();toast(`${all.length} borang dimuat.`);if(location.hash!=='#rumusan')location.hash='rumusan'}
+  try{const r=await fetch(SCRIPT_URL+'?key='+encodeURIComponent(k));const j=await r.json();if(!j.ok)throw new Error(j.error);all=(j.data||[]).map(d=>({id:String(d.nama),...unpack(d)}));try{localStorage.setItem('p27key',k)}catch(e){}admin=true;renderSum();toast(`${all.length} borang dimuat.`);if(location.hash!=='#rumusan')location.hash='rumusan'}
   catch(e){toast('Gagal memuat: '+(e.message||'semak kunci/URL'))}}
 $('#loadGs').addEventListener('click',loadGs);$('#reload').addEventListener('click',loadGs);
 $('#f').addEventListener('submit',async e=>{
@@ -244,9 +244,11 @@ function renderSum(){
   const sudah=new Set(all.map(d=>d.nama.trim().toLowerCase())),belum=cfg.guru.filter(g=>!sudah.has(g.n.toLowerCase()));$('#belum').textContent=belum.length?'Belum menghantar: '+belum.map(g=>g.n).join(', '):'Semua guru dalam senarai telah menghantar.';
   $('#sumKelas').innerHTML=cfg.classes.map(c=>`<section class="kls"><div class="kh"><h3>${esc(c.n)}</h3><span class="tag${c.t===1?' baru':''}">Tahun ${c.t} · ${kur(c.t)}</span></div><table class="stack"><thead><tr><th>Mata pelajaran</th><th>Pilihan utama</th><th>Boleh ajar</th><th>Status</th></tr></thead><tbody>${R.filter(r=>r.c===c).map(r=>`<tr class="${r.st[0]}"><td>${esc(r.s.n)}</td><td>${esc(r.m.u.join(', '))}</td><td>${esc(r.m.b.join(', '))}</td><td><span class="st">${r.st[1]}</span></td></tr>`).join('')}</tbody></table></section>`).join('');
   const G=[...all].sort((a,b)=>a.nama.localeCompare(b.nama));
-  $('#guruRows').innerHTML=G.length?G.map(d=>{const v=Object.values(d.picks);return `<tr><td>${esc(d.nama)}</td><td>${esc(d.jawatan)}</td><td>${esc(d.opsyen)}</td><td class="n">${v.filter(x=>x==1).length}</td><td class="n">${v.filter(x=>x==2).length}</td><td class="n">${fmt(d.at)}</td><td>${owner?`<button type="button" class="btn del" data-id="${esc(d.id)}">Padam</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="muted">Belum ada borang dihantar.</td></tr>`;
+  $('#guruRows').innerHTML=G.length?G.map(d=>{const v=Object.values(d.picks);return `<tr><td>${esc(d.nama)}</td><td>${esc(d.jawatan)}</td><td>${esc(d.opsyen)}</td><td class="n">${v.filter(x=>x==1).length}</td><td class="n">${v.filter(x=>x==2).length}</td><td class="n">${fmt(d.at)}</td><td>${owner||admin?`<button type="button" class="btn del" data-id="${esc(d.id)}">Padam</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="muted">Belum ada borang dihantar.</td></tr>`;
 }
-$('#guruRows').addEventListener('click',async e=>{const b=e.target.closest('.del');if(!b||!db)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pasti padam?';setTimeout(()=>{b.dataset.c='';b.textContent='Padam'},4000);return}try{await db.collection('pilihan').doc(b.dataset.id).delete();toast('Borang dipadam.')}catch(err){toast('Gagal memadam.')}});
+$('#guruRows').addEventListener('click',async e=>{const b=e.target.closest('.del');if(!b||(!db&&!admin))return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pasti padam?';setTimeout(()=>{b.dataset.c='';b.textContent='Padam'},4000);return}
+  if(!db){const id=b.dataset.id;b.disabled=true;b.textContent='Memadam…';try{await gsPost({action:'padam',nama:id,key:$('#akey').value.trim()});all=all.filter(d=>d.id!==id);renderSum();toast('Borang dipadam daripada Google Sheets.')}catch(err){b.disabled=false;b.textContent='Padam';toast('Gagal memadam: '+(err.message||'cuba lagi'))}return}
+  try{await db.collection('pilihan').doc(b.dataset.id).delete();toast('Borang dipadam.')}catch(err){toast('Gagal memadam.')}});
 const tsv=a=>a.map(r=>r.map(x=>String(x??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
 $('#cpKelas').addEventListener('click',()=>copy(tsv([['Kelas','Tahun','Kurikulum','Mata Pelajaran','Kategori','Pilihan Utama','Boleh Ajar','Status'],...analyse().map(r=>[r.c.n,r.c.t,kur(r.c.t),r.s.n,r.s.k,r.m.u.join(', '),r.m.b.join(', '),r.st[1]])]),'Jadual disalin. Tampal di Excel / Google Sheets.'));
 $('#cpGuru').addEventListener('click',()=>{const rows=[['Nama','Jawatan','Opsyen','Kelas','Mata Pelajaran','Tahap Pilihan','Catatan']];all.forEach(d=>Object.entries(d.picks).forEach(([k,v])=>rows.push([d.nama,d.jawatan,d.opsyen,k.split('|')[0],sname(k),v==1?'Utama':'Boleh ajar',d.catatan])));copy(tsv(rows),'Senarai guru disalin.')});

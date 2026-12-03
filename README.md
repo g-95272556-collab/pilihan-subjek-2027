@@ -110,6 +110,7 @@ git push origin main
 - **Data mentah:** Google Sheet → `Agihan` (satu baris bagi setiap pilihan; boleh tapis / pivot) dan `Pilihan` (satu baris bagi setiap guru).
 - **Rumusan visual:** Buka borang → tab **Tetapan pentadbir** → masukkan `ADMIN_KEY` → **Muat rumusan**.
   Tab **Rumusan agihan** menunjukkan status setiap kelas × subjek (hijau / kuning / merah) dan guru yang belum menghantar.
+- **Padam borang:** selepas rumusan dimuat, tekan **Padam** pada baris guru, kemudian **Pasti padam?**. Baris guru itu dibuang daripada sheet `Pilihan` dan `Agihan`. Tidak boleh dibatalkan; guru boleh menghantar semula.
 
 ## Verifikasi
 
